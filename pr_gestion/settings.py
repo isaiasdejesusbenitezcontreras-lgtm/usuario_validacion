@@ -40,7 +40,7 @@ INSTALLED_APPS = [
     'app_autenticacion',
 ]
 
-LOGIN_URL = '/autenticacion/'
+LOGIN_URL = 'autenticacion'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
