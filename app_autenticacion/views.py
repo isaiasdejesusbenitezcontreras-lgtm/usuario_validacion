@@ -1,22 +1,24 @@
 from django.shortcuts import redirect, render
 from django.contrib.auth import authenticate, login, logout
-from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
-
-# Create your views here.
 
 def autenticacion(request):
     if request.method == 'POST':
-        usuario= request.POST.get('username')
-        password = request.POST.get('password')
-        if usuario and password:
-            usuario = authenticate(request, username=usuario, password=password)
-            if usuario: 
-                return HttpResponse(f"Bienvenido, {usuario.username}! su correo es {usuario.email}")
+        usuario_form = request.POST.get('username')
+        password_form = request.POST.get('password')
+        
+        if usuario_form and password_form:
+            usuario = authenticate(request, username=usuario_form, password=password_form)
+            if usuario is not None:
+                login(request, usuario)  # 1. Guarda la sesión del usuario
+                return redirect('inicio')  # 2. Redirige a la vista 'inicio'
             else:
-                return HttpResponse("Credenciales ivalidas. por favor, intente de nuevo.")
+                # Opcional: puedes enviar el error a tu HTML en vez de usar HttpResponse
+                return render(request, 'app_autenticacion/autenticacion.html', {
+                    'error': 'Credenciales inválidas. Por favor, intente de nuevo.'
+                })
 
-    return render(request,'app_autenticacion/autenticacion.html')
+    return render(request, 'app_autenticacion/autenticacion.html')
 
 def cerrar_sesion(request):
     logout(request)
@@ -24,5 +26,5 @@ def cerrar_sesion(request):
 
 @login_required
 def inicio(request):
-    return HttpResponse('<h1><center>Bienvenido escoja una opción </center></h1>')
-
+    # 3. Carga el archivo HTML avanzado en lugar del HttpResponse
+    return render(request, 'app_autenticacion/inicio.html')
